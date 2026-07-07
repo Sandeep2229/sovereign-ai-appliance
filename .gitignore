@@ -22,3 +22,15 @@ readiness-report.txt
 # Editor
 .vscode/
 .idea/
+
+# PyInstaller build artifacts (rebuildable from source)
+backend/build/
+backend/dist/
+backend/sovereign-backend.spec
+
+# Tauri build artifacts (rebuildable from source)
+sovereign-desktop/src-tauri/target/
+sovereign-desktop/node_modules/
+
+# Bundled binaries (large, machine-specific, rebuildable)
+sovereign-desktop/src-tauri/binaries/*

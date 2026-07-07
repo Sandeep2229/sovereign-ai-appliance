@@ -65,3 +65,32 @@ Falls back to similarity-search retrieval (`_retrieve()`) only for documents too
 - Air-gapped update system (Priority 4): signed bundles, checksum verification, automatic rollback on failed health check
 - Native .dmg/.exe installer (bundling Ollama binary + model weights + compiled backend) for genuinely non-technical, no-terminal, no-Docker installation
 - On-device speech-to-text as a zero-egress-compliant replacement for the removed browser dictation feature
+
+## Native Desktop App Progress (Tauri)
+
+Built and verified a working Tauri v2 desktop shell:
+- Compiled the FastAPI backend into a standalone executable via PyInstaller (`backend/run_server.py`, built with `--onefile --collect-all chromadb --collect-all onnxruntime --collect-all tokenizers`). Key gotcha: uvicorn's string-based app reference (`"app.main:app"`) is invisible to PyInstaller's static analysis and silently produces a broken build missing the entire app package; fixed by importing the app object directly instead.
+- Wired the compiled binary into Tauri as a sidecar process (`tauri-plugin-shell`, `externalBin` in `tauri.conf.json`, spawned in `src-tauri/src/lib.rs`), so the backend starts automatically when the native window opens -- no manual terminal step required.
+- Fixed a CORS rejection between Tauri's webview origin (`http://127.0.0.1:1430` in dev, `tauri://localhost` in production) and the backend's allowed-origins list.
+- Verified end-to-end: double-clicking/launching the Tauri app opens a native window, the backend sidecar starts automatically, and the real Documents/Ask app loads and functions inside the native window.
+
+**Not yet done, required before distributing to another machine:**
+- Ollama itself is not bundled or auto-started by the app; it currently relies on Ollama already being installed and running on the host machine.
+- Model weights are not bundled or auto-downloaded.
+- No code signing/notarization; Gatekeeper will block the app on any Mac other than the one it was built on.
+- Data directory paths need a proper production location (e.g. Application Support) rather than the development-time relative path.
+
+## Native Desktop App: Ollama Bundling Resolved
+
+Completed the remaining gap from the earlier native-app entry: bundled Ollama itself as a second Tauri sidecar, alongside the compiled backend.
+
+Key findings while getting this working:
+- Ollama's own binary (`/opt/homebrew/bin/ollama`) is genuinely self-contained in terms of dynamically linked libraries (verified via `otool -L`; everything resolves to standard Apple system frameworks, no Homebrew-specific paths) -- but it is NOT self-contained in terms of companion binaries. It shells out at runtime to a separate `llama-server` binary (and `llama-quantize`, and a `mlx_metal_v3` folder of Metal shader resources) that Homebrew installs alongside it at `Cellar/ollama/<version>/libexec/lib/ollama/`, not at the top-level `bin/` path. Missing these caused Ollama to start and accept requests, but fail with "llama-server binary not found" the moment any actual inference was attempted -- a failure that only surfaces on first real use, not at startup, which made it easy to miss initially.
+- Copied the entire `lib/ollama/` directory (not just `llama-server`) into the sidecar bundle, preserving the exact relative path Ollama's own binary searches for (`lib/ollama/llama-server` relative to wherever `ollama` itself is running from).
+- Tauri's `tauri dev` runs sidecar binaries from `src-tauri/target/debug/`, not from `src-tauri/binaries/` (`binaries/` is only consulted for the final bundled app via `externalBin`). Support files need to exist in both locations during development; `externalBin` handles this automatically for production builds.
+- Verified working end-to-end after the fix: on a full fresh launch, the app automatically starts Ollama and the compiled backend as sidecars, pulls both required models from the internet on first run only, and serves a fully functional native RAG application with correct answers and citations, all without any manual terminal step.
+
+Remaining, honestly stated, before this should be sent to another machine:
+- Only tested on the development machine so far; a genuinely fresh machine could surface an as-yet-undiscovered missing dependency.
+- The app is unsigned. macOS Gatekeeper will block a normal double-click on any Mac other than the one it was built on. Workaround: right-click the app -> Open -> Open, once, after which normal double-clicks work. This needs to be communicated explicitly to anyone receiving the app.
+- First launch requires internet access to pull ~5GB of model weights; this is the one point at which the "zero-egress" property does not yet hold for the native app specifically (the Docker-packaged version pulls models at build/setup time instead, which is a meaningful difference worth being clear about).
