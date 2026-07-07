@@ -1,0 +1,24 @@
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+.env
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Data (documents, embeddings, metadata -- never commit real or test data)
+data/
+backend/static/
+
+# Test artifacts
+test_doc.txt
+readiness-report.txt
+
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

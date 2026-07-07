@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0B0D12;
+  --color-surface: #F7F7F5;
+  --color-cobalt: #4F7CFF;
+  --color-verified: #16C784;
+  --color-muted: #8B8F98;
+
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "Inter Tight", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --radius-card: 24px;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}

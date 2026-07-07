@@ -1,0 +1,34 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sovereign-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - sovereign-net
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sovereign-app
+    depends_on:
+      - ollama
+    ports:
+      - "8080:8080"
+    environment:
+      - SOVEREIGN_OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - app_data:/data
+    networks:
+      - sovereign-net
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  app_data:
+
+networks:
+  sovereign-net:
+    driver: bridge
