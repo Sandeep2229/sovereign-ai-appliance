@@ -70,7 +70,8 @@ jobs:
       - name: Extract Ollama binaries
         timeout-minutes: 5
         run: |
-          7z x OllamaSetup.exe -oOllamaExtracted
+          choco install innoextract -y
+          innoextract OllamaSetup.exe -d  OllamaExtracted
           Get-ChildItem -Path OllamaExtracted -Recurse | Select-Object FullName
           
 
