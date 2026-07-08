@@ -68,13 +68,11 @@ jobs:
           Invoke-WebRequest -Uri "https://ollama.com/download/OllamaSetup.exe" -OutFile "OllamaSetup.exe"
 
       - name: Extract Ollama binaries
+        timeout-minutes: 5
         run: |
-          Start-Process -FilePath ".\OllamaSetup.exe" -ArgumentList "/S" -Wait
-          Start-Sleep -Seconds 10
-
-      - name: Locate installed Ollama files
-        run: |
-          Get-ChildItem -Path "$env:LOCALAPPDATA\Programs\Ollama" -Recurse | Select-Object FullName
+          7z x OllamaSetup.exe -oOllamaExtracted
+          Get-ChildItem -Path OllamaExtracted -Recurse | Select-Object FullName
+          
 
       - name: Upload backend artifact for inspection
         uses: actions/upload-artifact@v4
