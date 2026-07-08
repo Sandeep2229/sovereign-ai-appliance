@@ -63,17 +63,13 @@ jobs:
             --collect-all tokenizers `
             run_server.py
 
-      - name: Download Ollama for Windows
-        run: |
-          Invoke-WebRequest -Uri "https://ollama.com/download/OllamaSetup.exe" -OutFile "OllamaSetup.exe"
-
-      - name: Extract Ollama binaries
+          
+      - name: Download and extract Ollama for Windows
         timeout-minutes: 5
         run: |
-          choco install innoextract -y
-          innoextract OllamaSetup.exe -d  OllamaExtracted
+          Invoke-WebRequest -Uri "https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip" -OutFile "ollama.zip"
+          Expand-Archive -Path ollama.zip -DestinationPath OllamaExtracted
           Get-ChildItem -Path OllamaExtracted -Recurse | Select-Object FullName
-          
 
       - name: Upload backend artifact for inspection
         uses: actions/upload-artifact@v4
