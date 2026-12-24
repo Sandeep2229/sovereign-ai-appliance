@@ -2,6 +2,10 @@
 
 A private, offline, air-gapped AI assistant for enterprise documents. Upload PDFs or text files, ask questions, and get grounded answers with citations, all running entirely on your own machine or network. No external API calls, no telemetry, no data leaves the appliance.
 
+## Review the offline workflow
+
+Follow the [design decisions](DECISIONS.md), [test procedure](TESTING.md) and [offline checks](attest.sh). After setup, open http://localhost:8080, upload a sample document and compare a cited answer with its source. Repeat with networking disabled.
+
 ## Prerequisites
 
 - Docker Desktop (or Docker Engine + Docker Compose on Linux), version 20.10 or later
@@ -14,7 +18,7 @@ A private, offline, air-gapped AI assistant for enterprise documents. Upload PDF
 From a fresh clone of this repository:
 
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/Sandeep2229/sovereign-ai-appliance.git
 cd sovereign-ai-appliance
 ./setup.sh
 ```
