@@ -127,3 +127,10 @@ See `DECISIONS.md` for detailed architecture reasoning and known limitations, an
 ## Data & Privacy
 
 All document content, embeddings, and conversation data stay on this machine (or your private network, if self-hosted elsewhere). No document content, questions, or answers are ever sent to any external service. This is verifiable via the included `attest.sh` script.
+
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+    A["Ingest local documents"] --> B["Retrieve relevant passages"] --> C["Generate cited answers locally"]
+```
